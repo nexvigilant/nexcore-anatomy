@@ -1,48 +1,40 @@
 # nexcore-anatomy
 
-Structural anatomy analysis for Rust workspaces. This crate provides deep insights into the dependency graph, classifying members into logical layers, detecting boundary violations, and computing criticality scores to identify architectural bottlenecks.
+Part of the [NexVigilant](https://nexvigilant.com) pharmacovigilance platform.
 
-## Intent
-To enforce the **Layered Architecture** of the NexCore workspace. It ensures that the "one-way" dependency flow (Service → Orchestration → Domain → Foundation) is strictly maintained and that no circular dependencies or "skip-layer" violations occur.
+## About NexVigilant
 
-## T1 Grounding (Lex Primitiva)
-Dominant Primitives:
-- **σ (Sequence)**: Manages the topological ordering and layer hierarchy of the workspace.
-- **∂ (Boundary)**: The primary primitive for detecting layer violations and enforcing isolation.
-- **ρ (Recursion)**: Used for recursive graph traversal and cycle detection (Kahn's algorithm).
-- **μ (Mapping)**: Maps crates to their appropriate `Layer`, `ChomskyLevel`, and `CriticalityScore`.
-- **N (Quantity)**: Computes fan-in/out counts and numeric health metrics.
+NexVigilant makes pharmacovigilance accessible. We build open computation tools for drug safety signal detection, causality assessment, and regulatory intelligence — because patient safety knowledge should be available to everyone willing to learn.
 
-## Architectural Layers
-| Layer | Description | Rules |
-| :--- | :--- | :--- |
-| **Service** | External APIs, CLIs | May depend on all layers below. |
-| **Orchestration**| Schedulers, Event Bus | May depend on Domain and Foundation. |
-| **Domain** | Business Logic, PV | May depend on Foundation only. |
-| **Foundation** | Primitives, Macros | Leaf level: No internal workspace deps. |
+**Live tools:** [mcp.nexvigilant.com](https://mcp.nexvigilant.com) — 193 MCP tools for AI-powered pharmacovigilance, free to connect.
 
-## SOPs for Use
-### Running an Anatomy Report
-```rust
-use nexcore_anatomy::DependencyGraph;
-use nexcore_anatomy::report::AnatomyReport;
+## Installation
 
-let graph = DependencyGraph::from_workspace_root(".")?;
-let report = AnatomyReport::from_graph(graph);
-
-if report.summary.violation_count > 0 {
-    println!("Architectural violations detected!");
-}
+```toml
+[dependencies]
+nexcore-anatomy = { git = "https://github.com/nexvigilant/nexcore-anatomy" }
 ```
 
-### Analyzing Blast Radius
-Use the `BlastRadius` module to determine how many crates are affected if a specific leaf crate is modified.
-
-## Key Components
-- **DependencyGraph**: The recursive representation of all crate relationships.
-- **LayerMap**: Logic for assigning crates to the 4-layer hierarchy.
-- **ChomskyAnalyzer**: Classifies code complexity based on the generators used.
-- **CriticalityScore**: Identifies "single points of failure" in the graph.
+> **Note:** This crate was developed as part of the [nexcore](https://github.com/nexvigilant) workspace. Some dependencies may reference workspace-level configuration. See individual `Cargo.toml` for details.
 
 ## License
-Proprietary. Copyright (c) 2026 NexVigilant LLC. All Rights Reserved.
+
+**Personal, non-commercial use only.** See [LICENSE](LICENSE) for full terms.
+
+Organizations of any kind must have explicit written permission for use.
+Contact [matthew@nexvigilant.com](mailto:matthew@nexvigilant.com) for licensing.
+
+## Contributing
+
+Contributions are welcome under the following terms:
+
+1. **Fork & PR.** Fork this repository, make your changes, and submit a pull request.
+2. **CLA.** By submitting a pull request, you agree that your contributions become the property of NexVigilant LLC under the same license terms.
+3. **Code quality.** All Rust code must pass `cargo clippy -- -D warnings` and `cargo fmt --check`.
+4. **Tests.** New functionality should include tests. Run `cargo test --lib` before submitting.
+
+For questions or discussion, open an issue or reach out at [matthew@nexvigilant.com](mailto:matthew@nexvigilant.com).
+
+---
+
+Built by [NexVigilant LLC](https://nexvigilant.com) — Pharmacovigilance for NexVigilants.
